@@ -2,10 +2,380 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="refresh" content="0; url=https://jinchul81-spec.github.io/" />
-  <title>이동 중...</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>온라인 AI 바둑 대국 - 19×19 보드게임</title>
+  <style>
+    :root {
+      --bg-color: #090d16;
+      --card-color: #1e293b;
+      --accent-color: #38bdf8;
+      --danger-color: #f43f5e;
+      --text-color: #f8fafc;
+      --muted-color: #94a3b8;
+      --border-color: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .game-nav {
+      width: 100%;
+      max-width: 500px;
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .nav-link {
+      flex: 1;
+      min-width: 90px;
+      padding: 9px 6px;
+      text-align: center;
+      background-color: var(--card-color);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      color: var(--muted-color);
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .nav-link.active {
+      background-color: var(--accent-color);
+      color: #090d16;
+      border-color: var(--accent-color);
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    header h1 {
+      font-size: 22px;
+      color: var(--accent-color);
+      margin-bottom: 4px;
+    }
+
+    header p {
+      font-size: 13px;
+      color: var(--muted-color);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 500px;
+      background-color: var(--card-color);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: var(--bg-color);
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+
+    .turn-text {
+      font-weight: 700;
+      color: var(--accent-color);
+    }
+
+    .board-wrapper {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background-color: #eab308;
+      border-radius: 12px;
+      padding: 10px;
+      box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.45);
+      touch-action: manipulation;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: pointer;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 11px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      background-color: var(--border-color);
+      color: var(--text-color);
+    }
+
+    .btn-primary {
+      background-color: var(--accent-color);
+      color: #090d16;
+    }
+
+    .guide {
+      margin-top: 14px;
+      padding: 12px;
+      background-color: var(--bg-color);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--muted-color);
+    }
+
+    .guide strong {
+      color: var(--text-color);
+    }
+
+    .ad-banner {
+      width: 100%;
+      max-width: 500px;
+      margin-top: 14px;
+      min-height: 76px;
+      background-color: var(--card-color);
+      border: 1px dashed var(--border-color);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted-color);
+      font-size: 12px;
+    }
+  </style>
 </head>
 <body>
-  <p><a href="https://jinchul81-spec.github.io/">메인 바둑 사이트로 이동</a></p>
+
+  <nav class="game-nav">
+    <a href="#" class="nav-link active">⚫⚪ AI 바둑</a>
+    <a href="https://jinchul81-spec.github.io/shooting-game/" class="nav-link">🚀 우주 슈팅</a>
+    <a href="https://jinchul81-spec.github.io/omok-game/" class="nav-link">⭕ 오목</a>
+    <a href="https://jinipapa.netlify.app/" class="nav-link" target="_blank" rel="noopener">📝 글자수</a>
+  </nav>
+
+  <header>
+    <h1>온라인 AI 바둑 대국</h1>
+    <p>19×19 바둑판에서 흑돌과 백돌을 번갈아 두어보세요!</p>
+  </header>
+
+  <main class="container">
+    <div class="status-bar">
+      <span>나: <strong>흑돌(●)</strong></span>
+      <span class="turn-text" id="turn-text">내 차례 (흑)</span>
+      <span>수순: <strong id="move-count">0수</strong></span>
+    </div>
+
+    <div class="board-wrapper">
+      <canvas id="badukBoard"></canvas>
+    </div>
+
+    <div class="controls">
+      <button id="undo-btn" class="btn btn-secondary">한 수 무르기</button>
+      <button id="pass-btn" class="btn btn-secondary">착수 패스</button>
+      <button id="restart-btn" class="btn btn-primary">새 바둑</button>
+    </div>
+
+    <div class="guide">
+      <strong>바둑 입문 안내:</strong> 화점(9개 점)을 기준으로 중앙과 귀·변을 넓히며 집을 지어 나갑니다. 상단 메뉴로 우주 슈팅, 오목, 글자수 계산기로 바로 이동할 수 있습니다.
+    </div>
+  </main>
+
+  <aside class="ad-banner">
+    광고 영역 (Google AdSense)
+  </aside>
+
+  <script>
+    const SIZE = 19;
+    const canvas = document.getElementById("badukBoard");
+    const ctx = canvas.getContext("2d");
+
+    let board = [];
+    let turn = "B";
+    let moveHistory = [];
+
+    function updateStatus() {
+      document.getElementById("turn-text").textContent = turn === "B" ? "내 차례 (흑)" : "AI 생각 중 (백)...";
+      document.getElementById("move-count").textContent = `${moveHistory.length}수`;
+    }
+
+    function drawBoard() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const width = rect.width;
+      if (width === 0) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = width * dpr;
+      canvas.height = width * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const padding = width / (SIZE + 1);
+      const cell = (width - padding * 2) / (SIZE - 1);
+
+      ctx.clearRect(0, 0, width, width);
+      ctx.strokeStyle = "#422006";
+      ctx.lineWidth = 1;
+
+      for (let i = 0; i < SIZE; i++) {
+        ctx.beginPath();
+        ctx.moveTo(padding, padding + i * cell);
+        ctx.lineTo(width - padding, padding + i * cell);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(padding + i * cell, padding);
+        ctx.lineTo(padding + i * cell, width - padding);
+        ctx.stroke();
+      }
+
+      const hoshi = [3, 9, 15];
+      ctx.fillStyle = "#422006";
+      hoshi.forEach((r) => {
+        hoshi.forEach((c) => {
+          ctx.beginPath();
+          ctx.arc(padding + c * cell, padding + r * cell, 2.8, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      });
+
+      moveHistory.forEach((m, idx) => {
+        const x = padding + m.c * cell;
+        const y = padding + m.r * cell;
+        const rad = cell * 0.44;
+
+        ctx.beginPath();
+        ctx.arc(x, y, rad, 0, Math.PI * 2);
+        ctx.fillStyle = m.color === "B" ? "#0f172a" : "#f8fafc";
+        ctx.fill();
+
+        if (idx === moveHistory.length - 1) {
+          ctx.strokeStyle = "#f43f5e";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+      });
+    }
+
+    function initBoard() {
+      board = Array.from({ length: SIZE }, () => Array(SIZE).fill(null));
+      turn = "B";
+      moveHistory = [];
+      updateStatus();
+      setTimeout(drawBoard, 50);
+    }
+
+    function countNeighbors(r, c, color) {
+      let n = 0;
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dr, dc]) => {
+        const nr = r + dr, nc = c + dc;
+        if (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE && board[nr][nc] === color) {
+          n++;
+        }
+      });
+      return n;
+    }
+
+    function aiTurn() {
+      let best = { r: 9, c: 9, score: -999 };
+      for (let r = 0; r < SIZE; r++) {
+        for (let c = 0; c < SIZE; c++) {
+          if (board[r][c] !== null) continue;
+          const nearW = countNeighbors(r, c, "W");
+          const nearB = countNeighbors(r, c, "B");
+          const starBonus = ([3, 9, 15].includes(r) && [3, 9, 15].includes(c)) ? 8 : 0;
+          const score = nearW * 4 + nearB * 3 + starBonus + Math.random() * 5;
+          if (score > best.score) {
+            best = { r, c, score };
+          }
+        }
+      }
+
+      board[best.r][best.c] = "W";
+      moveHistory.push({ r: best.r, c: best.c, color: "W" });
+      turn = "B";
+      updateStatus();
+      drawBoard();
+    }
+
+    canvas.addEventListener("click", (e) => {
+      if (turn !== "B") return;
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const padding = rect.width / (SIZE + 1);
+      const cell = (rect.width - padding * 2) / (SIZE - 1);
+
+      const c = Math.round((x - padding) / cell);
+      const r = Math.round((y - padding) / cell);
+
+      if (r >= 0 && r < SIZE && c >= 0 && c < SIZE && board[r][c] === null) {
+        board[r][c] = "B";
+        moveHistory.push({ r, c, color: "B" });
+        turn = "W";
+        updateStatus();
+        drawBoard();
+        setTimeout(aiTurn, 220);
+      }
+    });
+
+    document.getElementById("undo-btn").addEventListener("click", () => {
+      if (moveHistory.length < 2) return;
+      for (let i = 0; i < 2; i++) {
+        const last = moveHistory.pop();
+        board[last.r][last.c] = null;
+      }
+      turn = "B";
+      updateStatus();
+      drawBoard();
+    });
+
+    document.getElementById("pass-btn").addEventListener("click", () => {
+      if (turn !== "B") return;
+      turn = "W";
+      updateStatus();
+      setTimeout(aiTurn, 220);
+    });
+
+    document.getElementById("restart-btn").addEventListener("click", initBoard);
+    window.addEventListener("resize", drawBoard);
+    window.addEventListener("load", drawBoard);
+
+    initBoard();
+  </script>
 </body>
 </html>
